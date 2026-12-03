@@ -1,0 +1,59 @@
+====================================================================================================
+GoodGoods (굿즈 판매 사이트) URI 매핑 명세
+====================================================================================================
+기능                          URI                         Controller                                              JSP(VIEW) / 응답
+----------------------------------------------------------------------------------------------------
+[1. 메인]
+메인화면                      /main.do                    kr.ac.kopo.controller.MainController                    /main/main.jsp
+
+[2. 회원/인증 (USER-001 ~ USER-003)]
+회원가입폼                    /joinForm.do                kr.ac.kopo.controller.JoinFormController                /member/joinForm.jsp
+회원가입수행                  /joinProcess.do             kr.ac.kopo.controller.JoinProcessController             /common/alert.jsp
+아이디중복확인(AJAX)          /checkId.do                 kr.ac.kopo.controller.CheckIdController                 JSON 직접 응답
+로그인폼                      /login.do                   kr.ac.kopo.controller.LoginController                   /member/loginForm.jsp
+로그인수행                    /loginProcess.do            kr.ac.kopo.controller.LoginProcessController            성공 시 redirect:/main.do / 실패 시 /common/alert.jsp
+로그아웃                      /logout.do                  kr.ac.kopo.controller.LogoutController                  redirect:/main.do
+내정보조회/수정폼             /mypage/info.do             kr.ac.kopo.controller.MyPageInfoController              /mypage/info.jsp
+내정보수정수행                /mypage/updateProcess.do    kr.ac.kopo.controller.MemberUpdateController            /common/alert.jsp
+회원탈퇴수행                  /mypage/withdraw.do         kr.ac.kopo.controller.MemberWithdrawController          /common/alert.jsp
+
+[3. 비선호 대표태그 차단 (TAG-002 ~ TAG-003)]
+차단태그설정폼                /tag/blockForm.do           kr.ac.kopo.controller.BlockedTagFormController          /tag/blockForm.jsp
+차단태그저장(회원DB/비회원)   /tag/blockSave.do           kr.ac.kopo.controller.BlockedTagSaveController          /common/alert.jsp
+
+[4. 굿즈/위시리스트 (GOODS-001 ~ GOODS-003, GOODS-005)]
+굿즈목록/검색                 /goods/list.do              kr.ac.kopo.controller.GoodsListController               /goods/list.jsp
+굿즈상세조회                  /goods/detail.do            kr.ac.kopo.controller.GoodsDetailController             /goods/detail.jsp
+굿즈등록폼                    /goods/writeForm.do         kr.ac.kopo.controller.GoodsWriteFormController          /goods/writeForm.jsp
+굿즈등록수행                  /goods/write.do             kr.ac.kopo.controller.GoodsWriteController              /common/alert.jsp
+굿즈수정폼                    /goods/editForm.do          kr.ac.kopo.controller.GoodsEditFormController           /goods/editForm.jsp
+굿즈수정수행                  /goods/edit.do              kr.ac.kopo.controller.GoodsEditController               /common/alert.jsp
+굿즈삭제수행                  /goods/delete.do            kr.ac.kopo.controller.GoodsDeleteController             /common/alert.jsp
+찜추가/해제                   /wishlist/toggle.do         kr.ac.kopo.controller.WishlistToggleController          redirect 또는 /common/alert.jsp
+내찜목록조회                  /mypage/wishlist.do         kr.ac.kopo.controller.WishlistListController            /mypage/wishlist.jsp
+
+[5. 장바구니 (CART-001)]
+장바구니목록                  /cart/list.do               kr.ac.kopo.controller.CartListController                /cart/list.jsp
+장바구니담기                  /cart/add.do                kr.ac.kopo.controller.CartAddController                 /common/alert.jsp
+장바구니수량변경              /cart/update.do             kr.ac.kopo.controller.CartUpdateController              /common/alert.jsp
+장바구니선택삭제              /cart/delete.do             kr.ac.kopo.controller.CartDeleteController              redirect:/cart/list.do
+
+[6. 주문/배송 (ORDER-001 ~ ORDER-004)]
+주문서작성폼                  /order/checkoutForm.do      kr.ac.kopo.controller.OrderCheckoutFormController       /order/checkoutForm.jsp
+주문결제확정                  /order/place.do             kr.ac.kopo.controller.OrderPlaceController              /common/alert.jsp
+구매내역조회                  /mypage/orders.do           kr.ac.kopo.controller.MyOrderListController             /mypage/orders.jsp
+판매주문관리/요약             /mypage/sales.do            kr.ac.kopo.controller.MySalesListController             /mypage/sales.jsp
+배송상태변경                  /order/statusUpdate.do      kr.ac.kopo.controller.OrderStatusUpdateController       /common/alert.jsp
+주문취소수행                  /order/cancel.do            kr.ac.kopo.controller.OrderCancelController             /common/alert.jsp
+
+[7. 리뷰 (REV-001)]
+리뷰작성수행                  /review/write.do            kr.ac.kopo.controller.ReviewWriteController             /common/alert.jsp
+
+[8. 관리자 (USER-004, TAG-001, GOODS-004, ORDER-004)]
+관리자통계대시보드            /admin/dashboard.do         kr.ac.kopo.controller.AdminDashboardController          /admin/dashboard.jsp
+전체회원관리                  /admin/members.do           kr.ac.kopo.controller.AdminMemberListController         /admin/members.jsp
+회원상태변경                  /admin/memberStatus.do      kr.ac.kopo.controller.AdminMemberStatusController       /common/alert.jsp
+태그마스터관리                /admin/tags.do              kr.ac.kopo.controller.AdminTagListController            /admin/tags.jsp
+태그등록/수정                 /admin/tagSave.do           kr.ac.kopo.controller.AdminTagSaveController            /common/alert.jsp
+전체굿즈관리                  /admin/goods.do             kr.ac.kopo.controller.AdminGoodsListController          /admin/goods.jsp
+굿즈숨김/복구처리             /admin/goodsStatus.do       kr.ac.kopo.controller.AdminGoodsStatusController        /common/alert.jsp
