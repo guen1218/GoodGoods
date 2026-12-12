@@ -4,6 +4,9 @@ import java.util.HashMap;
 import java.util.Map;
 
 import kr.ac.kopo.controller.AdminDashboardController;
+import kr.ac.kopo.controller.AdminEventListController;
+import kr.ac.kopo.controller.AdminEventStatusController;
+import kr.ac.kopo.controller.AdminEventWriteController;
 import kr.ac.kopo.controller.AdminGoodsListController;
 import kr.ac.kopo.controller.AdminGoodsStatusController;
 import kr.ac.kopo.controller.AdminMemberListController;
@@ -18,6 +21,8 @@ import kr.ac.kopo.controller.CartListController;
 import kr.ac.kopo.controller.CartUpdateController;
 import kr.ac.kopo.controller.CheckIdController;
 import kr.ac.kopo.controller.Controller;
+import kr.ac.kopo.controller.EventDetailController;
+import kr.ac.kopo.controller.EventListController;
 import kr.ac.kopo.controller.GoodsDeleteController;
 import kr.ac.kopo.controller.GoodsDetailController;
 import kr.ac.kopo.controller.GoodsEditController;
@@ -101,6 +106,13 @@ public class HandlerMapping {
 		mappings.put("/admin/tagSave.do", new AdminTagSaveController());
 		mappings.put("/admin/goods.do", new AdminGoodsListController());
 		mappings.put("/admin/goodsStatus.do", new AdminGoodsStatusController());
+
+		// 이벤트·기획전 조회 및 관리자 이벤트 관리 (EVENT-001 ~ EVENT-002)
+		mappings.put("/event/list.do", new EventListController());
+		mappings.put("/event/detail.do", new EventDetailController());
+		mappings.put("/admin/events.do", new AdminEventListController());
+		mappings.put("/admin/eventWrite.do", new AdminEventWriteController());
+		mappings.put("/admin/eventStatus.do", new AdminEventStatusController());
 	}
 
 	public Controller getController(String uri) {

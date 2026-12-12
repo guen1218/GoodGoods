@@ -23,8 +23,10 @@
 			}
 		});
 		const countEl = document.getElementById('selectedCountText');
+		const subEl = document.getElementById('selectedSubTotalText');
 		const totalEl = document.getElementById('selectedTotalText');
 		if (countEl) countEl.textContent = selectedCount;
+		if (subEl) subEl.textContent = formatWon(totalAmount);
 		if (totalEl) totalEl.textContent = formatWon(totalAmount);
 	}
 
@@ -115,119 +117,162 @@
 
 	<section class="main-content">
 		<div class="container">
-			<div class="page-header">
-				<h2>장바구니</h2>
-				<a href="${pageContext.request.contextPath}/goods/list.do" class="btn btn-outline btn-sm">쇼핑 계속하기</a>
+			<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+				<div>
+					<div class="text-primary fw-bold small">SHOPPING CART</div>
+					<h2 class="h3 gg-section-title mb-0">장바구니</h2>
+				</div>
+				<a href="${pageContext.request.contextPath}/goods/list.do" class="btn btn-light border rounded-pill px-3 fw-semibold small">
+					<i class="bi bi-arrow-left me-1"></i>쇼핑 계속하기
+				</a>
 			</div>
 
 			<c:choose>
 				<c:when test="${not empty cartList}">
 					<form id="cartActionForm" method="post">
 						<input type="hidden" name="mode" value="cart" />
-						<div class="panel" style="padding:0; overflow-x:auto;">
-							<table class="data-table">
-								<tr>
-									<th width="5%">
-										<input type="checkbox" checked onclick="toggleAllCart(this)" title="전체 선택" />
-									</th>
-									<th width="40%">상품 정보</th>
-									<th width="14%">판매가</th>
-									<th width="20%">수량 / 잔여재고</th>
-									<th width="13%">합계 금액</th>
-									<th width="8%">관리</th>
-								</tr>
-								<c:forEach var="item" items="${cartList}">
-									<tr>
-										<td>
-											<input type="checkbox" name="cartIds" value="${item.cartId}"
-												   class="cart-item-check"
-												   data-subtotal="${item.itemTotalPrice}"
-												   data-purchasable="${item.purchasable}"
-												   <c:if test="${item.purchasable}">checked</c:if>
-												   onchange="recalculateTotal()" />
-										</td>
-										<td style="text-align:left;">
-											<div style="display:flex; align-items:center; gap:12px;">
-												<div style="width:60px; height:60px; background:#eef4fb; border-radius:8px; overflow:hidden; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:11px; color:#7b93b2;">
-													<c:choose>
-														<c:when test="${not empty item.imagePath}">
-															<img src="${pageContext.request.contextPath}${item.imagePath}" alt="" style="width:100%; height:100%; object-fit:cover;" />
-														</c:when>
-														<c:otherwise>NO IMG</c:otherwise>
-													</c:choose>
-												</div>
-												<div>
-													<span class="badge badge-main" style="margin-bottom:4px;"><c:out value="${item.mainTagName}" /></span>
-													<c:if test="${not item.purchasable}">
-														<span class="badge badge-soldout">
-															${item.goodsStatus ne 'ON_SALE' ? '판매중지' : (item.stock le 0 ? '품절' : '재고부족')}
-														</span>
-													</c:if>
+						<div class="row g-4 align-items-start">
+							<div class="col-lg-8">
+								<div class="gg-card overflow-hidden">
+									<div class="d-flex justify-content-between align-items-center px-4 py-3 bg-light border-bottom">
+										<div class="form-check mb-0">
+											<input class="form-check-input" type="checkbox" id="checkAllCart" checked onclick="toggleAllCart(this)" />
+											<label class="form-check-label fw-bold small" for="checkAllCart">전체 상품 선택</label>
+										</div>
+										<button type="button" class="btn btn-outline-danger btn-sm rounded-pill px-3" onclick="submitSelectedDelete()">
+											<i class="bi bi-trash3 me-1"></i>선택 삭제
+										</button>
+									</div>
+
+									<div class="divide-y">
+										<c:forEach var="item" items="${cartList}">
+											<div class="p-4 border-bottom d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+												<div class="d-flex align-items-start gap-3">
+													<div class="pt-1">
+														<input type="checkbox" name="cartIds" value="${item.cartId}"
+															   class="form-check-input cart-item-check"
+															   data-subtotal="${item.itemTotalPrice}"
+															   data-purchasable="${item.purchasable}"
+															   <c:if test="${item.purchasable}">checked</c:if>
+															   onchange="recalculateTotal()" />
+													</div>
+
+													<div class="rounded-3 border overflow-hidden flex-shrink-0 d-flex align-items-center justify-content-center bg-light"
+														 style="width:74px; height:74px;">
+														<c:choose>
+															<c:when test="${not empty item.imagePath}">
+																<img src="${pageContext.request.contextPath}${item.imagePath}" alt=""
+																	 style="width:100%; height:100%; object-fit:cover;" />
+															</c:when>
+															<c:otherwise>
+																<i class="bi bi-gift text-primary opacity-50 fs-4"></i>
+															</c:otherwise>
+														</c:choose>
+													</div>
+
 													<div>
-														<a href="${pageContext.request.contextPath}/goods/detail.do?goodsId=${item.goodsId}" style="font-weight:700; color:#1f2937;">
+														<div class="d-flex flex-wrap gap-1 mb-1">
+															<span class="gg-badge-main"><c:out value="${item.mainTagName}" /></span>
+															<c:if test="${not item.purchasable}">
+																<span class="gg-badge-coral">
+																	${item.goodsStatus ne 'ON_SALE' ? '판매중지' : (item.stock le 0 ? '품절' : '재고부족')}
+																</span>
+															</c:if>
+														</div>
+														<a href="${pageContext.request.contextPath}/goods/detail.do?goodsId=${item.goodsId}"
+														   class="fw-bold text-dark d-block mb-1">
 															<c:out value="${item.goodsName}" />
 														</a>
+														<div class="text-secondary small">
+															판매자: <c:out value="${item.sellerNickname}" /> &middot;
+															단가 <fmt:formatNumber value="${item.price}" pattern="#,###" />원
+														</div>
 													</div>
-													<div style="font-size:12px; color:#64748b;">판매자: <c:out value="${item.sellerNickname}" /></div>
+												</div>
+
+												<div class="d-flex align-items-center justify-content-between justify-content-md-end gap-3 ps-4 ps-md-0">
+													<div>
+														<c:choose>
+															<c:when test="${item.goodsStatus eq 'ON_SALE' and item.stock gt 0}">
+																<div class="d-flex align-items-center gap-1">
+																	<div class="input-group input-group-sm" style="width:112px;">
+																		<button type="button" class="btn btn-light border" onclick="stepQty(${item.cartId}, -1, ${item.stock})">-</button>
+																		<input type="number" id="qty_${item.cartId}" value="${item.quantity}" min="1" max="${item.stock}"
+																			   class="form-control text-center fw-bold px-1" />
+																		<button type="button" class="btn btn-light border" onclick="stepQty(${item.cartId}, 1, ${item.stock})">+</button>
+																	</div>
+																	<button type="button" class="btn btn-gg-soft btn-sm" onclick="submitQtyUpdate(${item.cartId}, ${item.stock})">변경</button>
+																</div>
+																<div class="text-secondary text-end mt-1" style="font-size:0.73rem;">잔여 재고 ${item.stock}개</div>
+															</c:when>
+															<c:otherwise>
+																<span class="badge text-bg-secondary">구매 불가</span>
+															</c:otherwise>
+														</c:choose>
+													</div>
+
+													<div class="text-end" style="min-width:95px;">
+														<div class="fw-bolder fs-6 text-primary">
+															<fmt:formatNumber value="${item.itemTotalPrice}" pattern="#,###" />원
+														</div>
+													</div>
+
+													<button type="button" class="btn btn-light border btn-sm text-secondary"
+															onclick="submitSingleDelete(${item.cartId})" title="삭제">
+														<i class="bi bi-x-lg"></i>
+													</button>
 												</div>
 											</div>
-										</td>
-										<td><fmt:formatNumber value="${item.price}" pattern="#,###" />원</td>
-										<td>
-											<c:choose>
-												<c:when test="${item.goodsStatus eq 'ON_SALE' and item.stock gt 0}">
-													<div style="display:inline-flex; align-items:center; gap:4px;">
-														<button type="button" class="btn btn-outline btn-sm" onclick="stepQty(${item.cartId}, -1, ${item.stock})">-</button>
-														<input type="number" id="qty_${item.cartId}" value="${item.quantity}" min="1" max="${item.stock}"
-															   class="input-control" style="width:62px; padding:4px 6px; text-align:center;" />
-														<button type="button" class="btn btn-outline btn-sm" onclick="stepQty(${item.cartId}, 1, ${item.stock})">+</button>
-														<button type="button" class="btn btn-secondary btn-sm" onclick="submitQtyUpdate(${item.cartId}, ${item.stock})">변경</button>
-													</div>
-													<div style="font-size:11px; color:#64748b; margin-top:4px;">잔여 재고: ${item.stock}개</div>
-												</c:when>
-												<c:otherwise>
-													<span class="text-danger" style="font-size:12px;">구매 불가</span>
-												</c:otherwise>
-											</c:choose>
-										</td>
-										<td style="font-weight:700; color:#2b5c9e;">
-											<fmt:formatNumber value="${item.itemTotalPrice}" pattern="#,###" />원
-										</td>
-										<td>
-											<button type="button" class="btn btn-outline btn-sm" onclick="submitSingleDelete(${item.cartId})">삭제</button>
-										</td>
-									</tr>
-								</c:forEach>
-							</table>
-						</div>
-
-						<div class="cart-summary-bar">
-							<div style="display:flex; gap:8px; align-items:center;">
-								<button type="button" class="btn btn-outline" onclick="submitSelectedDelete()">선택 상품 삭제</button>
-							</div>
-							<div style="display:flex; align-items:center; gap:20px; flex-wrap:wrap;">
-								<div style="font-size:15px; color:#334155;">
-									선택 상품 <strong id="selectedCountText">0</strong>건 &nbsp;|&nbsp;
-									총 결제 예정 금액: <strong id="selectedTotalText" style="font-size:22px; color:#2b5c9e;">0원</strong>
+										</c:forEach>
+									</div>
 								</div>
-								<button type="button" class="btn btn-primary" onclick="submitSelectedOrder()">선택 상품 주문하기</button>
+							</div>
+
+							<!-- 우측 고정 결제 예정 요약 카드 -->
+							<div class="col-lg-4">
+								<div class="gg-card p-4 position-sticky" style="top:92px;">
+									<h3 class="h5 gg-section-title pb-3 mb-3 border-bottom">결제 예정 금액</h3>
+
+									<div class="d-flex justify-content-between text-secondary small mb-2">
+										<span>선택 상품 수</span>
+										<span><strong class="text-dark" id="selectedCountText">0</strong>건</span>
+									</div>
+									<div class="d-flex justify-content-between text-secondary small mb-2">
+										<span>총 상품 금액</span>
+										<span id="selectedSubTotalText" class="fw-semibold text-dark">0원</span>
+									</div>
+									<div class="d-flex justify-content-between text-secondary small pb-3 mb-3 border-bottom">
+										<span>배송비</span>
+										<span class="text-success fw-semibold">무료배송</span>
+									</div>
+
+									<div class="d-flex justify-content-between align-items-baseline mb-4">
+										<span class="fw-bold text-dark">최종 결제 금액</span>
+										<strong id="selectedTotalText" class="fs-3 fw-bolder text-primary">0원</strong>
+									</div>
+
+									<button type="button" class="btn btn-gg-primary w-100 py-3 rounded-3 fs-6" onclick="submitSelectedOrder()">
+										<i class="bi bi-credit-card-2-front me-1"></i>선택 상품 주문하기
+									</button>
+								</div>
 							</div>
 						</div>
 					</form>
 
-					<!-- 중첩 form 방지를 위한 단일 수량변경·단건삭제 전송 폼 -->
-					<form id="qtyUpdateForm" action="${pageContext.request.contextPath}/cart/update.do" method="post" style="display:none;">
+					<form id="qtyUpdateForm" action="${pageContext.request.contextPath}/cart/update.do" method="post" class="d-none">
 						<input type="hidden" name="cartId" />
 						<input type="hidden" name="quantity" />
 					</form>
-					<form id="singleDeleteForm" action="${pageContext.request.contextPath}/cart/delete.do" method="post" style="display:none;">
+					<form id="singleDeleteForm" action="${pageContext.request.contextPath}/cart/delete.do" method="post" class="d-none">
 						<input type="hidden" name="cartId" />
 					</form>
 				</c:when>
 				<c:otherwise>
-					<div class="empty-state">
-						<p style="margin:0 0 12px; font-weight:700; color:#334155;">장바구니에 담긴 굿즈가 없습니다.</p>
-						<a href="${pageContext.request.contextPath}/goods/list.do" class="btn btn-primary btn-sm">굿즈 보러 가기</a>
+					<div class="gg-empty-box">
+						<i class="bi bi-cart-x fs-1 text-secondary opacity-50 d-block mb-2"></i>
+						<h5 class="fw-bold text-dark mb-1">장바구니에 담긴 굿즈가 없습니다</h5>
+						<p class="text-secondary small mb-3">마음에 드는 크리에이터의 굿즈를 장바구니에 담아보세요!</p>
+						<a href="${pageContext.request.contextPath}/goods/list.do" class="btn btn-gg-primary rounded-pill px-4">굿즈 둘러보기</a>
 					</div>
 				</c:otherwise>
 			</c:choose>

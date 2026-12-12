@@ -6,10 +6,10 @@
 <html>
 <head>
 <meta charset="UTF-8">
-<title>구매 내역 조회 - GoodGoods</title>
+<title>나의 구매 내역 - GoodGoods</title>
 <script>
 	function confirmBuyerCancel(orderItemId) {
-		if (!confirm('선택한 주문 항목을 취소하시겠습니까?\n취소 즉시 결제취소(CANCELLED) 처리되며 상품 재고가 복구됩니다.')) {
+		if (!confirm('선택한 주문을 취소하시겠습니까?\n배송 시작 전 주문은 즉시 취소 처리됩니다.')) {
 			return;
 		}
 		const form = document.getElementById('buyerCancelForm');
@@ -20,7 +20,7 @@
 	function toggleReviewBox(orderItemId) {
 		const row = document.getElementById('reviewRow_' + orderItemId);
 		if (row) {
-			row.style.display = (row.style.display === 'none') ? 'table-row' : 'none';
+			row.classList.toggle('d-none');
 		}
 	}
 </script>
@@ -34,121 +34,139 @@
 		<div class="container">
 			<jsp:include page="/include/mypageTabs.jsp" />
 
-			<div class="page-header">
-				<h2>나의 구매 내역</h2>
+			<div class="mb-4">
+				<div class="text-primary fw-bold small">MY ORDERS</div>
+				<h2 class="h4 gg-section-title mb-0">나의 구매 내역</h2>
 			</div>
 
 			<c:choose>
 				<c:when test="${not empty orderList}">
 					<c:forEach var="order" items="${orderList}">
-						<div class="panel">
-							<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding-bottom:12px; margin-bottom:12px; border-bottom:1px solid #dceaf8;">
-								<div>
-									<strong style="font-size:16px; color:#1f334d;">주문번호 #${order.orderId}</strong>
-									<span style="color:#64748b; font-size:13px; margin-left:10px;">주문일시: <c:out value="${order.orderDate}" /></span>
+						<div class="gg-card overflow-hidden mb-4">
+							<div class="px-4 py-3 bg-light border-bottom d-flex justify-content-between align-items-center flex-wrap gap-2">
+								<div class="d-flex align-items-center flex-wrap gap-2">
+									<span class="badge rounded-pill text-bg-dark px-3 py-2">주문 #${order.orderId}</span>
+									<span class="text-secondary small"><i class="bi bi-calendar3 me-1"></i><c:out value="${order.orderDate}" /></span>
 									<c:if test="${order.orderStatus eq 'CANCELLED'}">
-										<span class="badge status-CANCELLED" style="margin-left:6px;">전체 취소됨</span>
+										<span class="status-pill status-CANCELLED">전체 취소됨</span>
 									</c:if>
 								</div>
-								<div style="font-size:14px;">
-									유효 결제 금액:
-									<strong style="color:#2b5c9e; font-size:17px;">
+								<div>
+									<span class="text-secondary small me-1">총 결제 금액</span>
+									<strong class="fs-5 fw-bolder text-primary">
 										<fmt:formatNumber value="${order.activeTotalAmount}" pattern="#,###" />원
 									</strong>
 									<c:if test="${order.activeTotalAmount ne order.totalAmount}">
-										<span style="font-size:12px; color:#94a3b8;">(최초 주문액: <fmt:formatNumber value="${order.totalAmount}" pattern="#,###" />원)</span>
+										<span class="text-secondary small ms-1">(최초 <fmt:formatNumber value="${order.totalAmount}" pattern="#,###" />원)</span>
 									</c:if>
 								</div>
 							</div>
 
-							<div style="font-size:13px; color:#475569; margin-bottom:12px;">
-								<strong>배송지:</strong>
-								<c:out value="${order.receiverName}" /> (<c:out value="${order.receiverPhone}" />) |
-								<c:out value="${order.deliveryAddress}" />
+							<div class="px-4 py-2 border-bottom bg-white text-secondary small">
+								<i class="bi bi-geo-alt-fill text-primary me-1"></i>
+								<strong class="text-dark"><c:out value="${order.receiverName}" /></strong> (<c:out value="${order.receiverPhone}" />)
+								&middot; <c:out value="${order.deliveryAddress}" />
 								<c:if test="${not empty order.deliveryMemo}">
-									| 메모: <c:out value="${order.deliveryMemo}" />
+									<span class="text-primary ms-2">[메모: <c:out value="${order.deliveryMemo}" />]</span>
 								</c:if>
 							</div>
 
-							<table class="data-table">
-								<tr>
-									<th>굿즈 상품</th>
-									<th width="14%">판매자</th>
-									<th width="18%">단가 / 수량</th>
-									<th width="14%">배송 상태</th>
-									<th width="18%">주문취소 / 리뷰</th>
-								</tr>
-								<c:forEach var="item" items="${order.items}">
-									<tr>
-										<td style="text-align:left;">
-											<span class="badge badge-main"><c:out value="${item.mainTagName}" /></span>
-											<a href="${pageContext.request.contextPath}/goods/detail.do?goodsId=${item.goodsId}" style="font-weight:700; margin-left:6px; color:#1f2937;">
-												<c:out value="${item.goodsName}" />
-											</a>
-										</td>
-										<td><c:out value="${item.sellerNickname}" /></td>
-										<td>
-											<fmt:formatNumber value="${item.unitPrice}" pattern="#,###" />원 &times; ${item.quantity}개<br />
-											<strong style="color:#2b5c9e;"><fmt:formatNumber value="${item.subTotal}" pattern="#,###" />원</strong>
-										</td>
-										<td>
-											<span class="badge status-${item.itemStatus}">${item.statusLabel}</span>
-										</td>
-										<td>
-											<c:choose>
-												<c:when test="${item.cancellable}">
-													<button type="button" class="btn btn-danger btn-sm" onclick="confirmBuyerCancel(${item.orderItemId})">주문 취소</button>
-												</c:when>
-												<c:when test="${item.itemStatus eq 'DELIVERED'}">
+							<div class="table-responsive">
+								<table class="table gg-table">
+									<thead>
+										<tr>
+											<th>굿즈 상품</th>
+											<th>판매자</th>
+											<th class="text-end">결제 금액</th>
+											<th class="text-center">배송 상태</th>
+											<th class="text-center">취소 / 구매후기</th>
+										</tr>
+									</thead>
+									<tbody>
+										<c:forEach var="item" items="${order.items}">
+											<tr>
+												<td>
+													<span class="gg-badge-main me-1"><c:out value="${item.mainTagName}" /></span>
+													<a href="${pageContext.request.contextPath}/goods/detail.do?goodsId=${item.goodsId}"
+													   class="fw-bold text-dark">
+														<c:out value="${item.goodsName}" />
+													</a>
+												</td>
+												<td class="text-secondary small"><c:out value="${item.sellerNickname}" /></td>
+												<td class="text-end">
+													<div class="small text-secondary"><fmt:formatNumber value="${item.unitPrice}" pattern="#,###" />원 &times; ${item.quantity}</div>
+													<strong class="text-dark"><fmt:formatNumber value="${item.subTotal}" pattern="#,###" />원</strong>
+												</td>
+												<td class="text-center">
+													<span class="status-pill status-${item.itemStatus}">${item.statusLabel}</span>
+												</td>
+												<td class="text-center">
 													<c:choose>
-														<c:when test="${item.reviewWritten}">
-															<span class="badge badge-sub">리뷰 작성완료</span>
+														<c:when test="${item.cancellable}">
+															<button type="button" class="btn btn-outline-danger btn-sm rounded-pill px-3"
+																	onclick="confirmBuyerCancel(${item.orderItemId})">주문 취소</button>
+														</c:when>
+														<c:when test="${item.itemStatus eq 'DELIVERED'}">
+															<c:choose>
+																<c:when test="${item.reviewWritten}">
+																	<span class="badge rounded-pill text-bg-light border text-secondary px-3 py-2">
+																		<i class="bi bi-check2 me-1"></i>리뷰 완료
+																	</span>
+																</c:when>
+																<c:otherwise>
+																	<button type="button" class="btn btn-gg-soft btn-sm rounded-pill px-3"
+																			onclick="toggleReviewBox(${item.orderItemId})">
+																		<i class="bi bi-pencil-fill me-1"></i>리뷰 작성
+																	</button>
+																</c:otherwise>
+															</c:choose>
 														</c:when>
 														<c:otherwise>
-															<button type="button" class="btn btn-secondary btn-sm" onclick="toggleReviewBox(${item.orderItemId})">리뷰 작성</button>
+															<span class="text-secondary small">-</span>
 														</c:otherwise>
 													</c:choose>
-												</c:when>
-												<c:otherwise>
-													<span style="font-size:12px; color:#94a3b8;">-</span>
-												</c:otherwise>
-											</c:choose>
-										</td>
-									</tr>
-									<c:if test="${item.itemStatus eq 'DELIVERED' and not item.reviewWritten}">
-										<tr id="reviewRow_${item.orderItemId}" style="display:none;">
-											<td colspan="5" style="background-color:#f8fbff; text-align:left; padding:14px;">
-												<form action="${pageContext.request.contextPath}/review/write.do" method="post" style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
-													<input type="hidden" name="orderItemId" value="${item.orderItemId}" />
-													<input type="hidden" name="goodsId" value="${item.goodsId}" />
-													<select name="rating" class="input-control" style="width:130px;">
-														<option value="5">★★★★★ (5점)</option>
-														<option value="4">★★★★☆ (4점)</option>
-														<option value="3">★★★☆☆ (3점)</option>
-														<option value="2">★★☆☆☆ (2점)</option>
-														<option value="1">★☆☆☆☆ (1점)</option>
-													</select>
-													<input type="text" name="content" class="input-control" style="flex:1; min-width:220px;" maxlength="500"
-														   placeholder="구매 확정 후기를 입력해주세요 (주문 항목당 1회 작성 가능)" required />
-													<button type="submit" class="btn btn-primary btn-sm">리뷰 등록</button>
-												</form>
-											</td>
-										</tr>
-									</c:if>
-								</c:forEach>
-							</table>
+												</td>
+											</tr>
+
+											<c:if test="${item.itemStatus eq 'DELIVERED' and not item.reviewWritten}">
+												<tr id="reviewRow_${item.orderItemId}" class="d-none">
+													<td colspan="5" class="bg-light p-3">
+														<form action="${pageContext.request.contextPath}/review/write.do" method="post"
+															  class="d-flex flex-wrap flex-md-nowrap gap-2 align-items-center">
+															<input type="hidden" name="orderItemId" value="${item.orderItemId}" />
+															<input type="hidden" name="goodsId" value="${item.goodsId}" />
+															<select name="rating" class="form-select form-select-sm" style="width:155px;">
+																<option value="5">★★★★★ (5점 최고)</option>
+																<option value="4">★★★★☆ (4점 만족)</option>
+																<option value="3">★★★☆☆ (3점 보통)</option>
+																<option value="2">★★☆☆☆ (2점 아쉬움)</option>
+																<option value="1">★☆☆☆☆ (1점 불만)</option>
+															</select>
+															<input type="text" name="content" class="form-control form-control-sm" maxlength="500"
+																   placeholder="받아보신 굿즈는 어떠셨나요? 작가님께 따뜻한 후기를 남겨주세요" required />
+															<button type="submit" class="btn btn-gg-primary btn-sm px-3 text-nowrap">후기 등록</button>
+														</form>
+													</td>
+												</tr>
+											</c:if>
+										</c:forEach>
+									</tbody>
+								</table>
+							</div>
 						</div>
 					</c:forEach>
 
-					<form id="buyerCancelForm" action="${pageContext.request.contextPath}/order/cancel.do" method="post" style="display:none;">
+					<form id="buyerCancelForm" action="${pageContext.request.contextPath}/order/cancel.do" method="post" class="d-none">
 						<input type="hidden" name="orderItemId" />
 						<input type="hidden" name="returnUrl" value="/mypage/orders.do" />
 					</form>
 				</c:when>
 				<c:otherwise>
-					<div class="empty-state">
-						<p style="margin:0 0 12px; font-weight:700; color:#334155;">아직 주문한 구매 내역이 없습니다.</p>
-						<a href="${pageContext.request.contextPath}/goods/list.do" class="btn btn-primary btn-sm">굿즈 구경하러 가기</a>
+					<div class="gg-empty-box">
+						<i class="bi bi-bag-x fs-1 text-secondary opacity-50 d-block mb-2"></i>
+						<h5 class="fw-bold text-dark mb-1">아직 주문한 구매 내역이 없습니다</h5>
+						<p class="text-secondary small mb-3">취향에 맞는 굿즈를 탐색하고 첫 주문을 시작해보세요.</p>
+						<a href="${pageContext.request.contextPath}/goods/list.do" class="btn btn-gg-primary rounded-pill px-4">굿즈 구경하기</a>
 					</div>
 				</c:otherwise>
 			</c:choose>

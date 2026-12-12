@@ -51,6 +51,20 @@ public class GoodsServiceImpl implements GoodsService {
 	}
 
 	@Override
+	public List<GoodsVO> getPopularGoodsForMain(List<Integer> blockedMainTagIds, int limit) {
+		GoodsSearchVO searchVO = new GoodsSearchVO();
+		searchVO.setPage(1);
+		searchVO.setPageSize(limit);
+		searchVO.setSort("popular");
+		if (blockedMainTagIds != null) {
+			searchVO.setBlockedMainTagIds(blockedMainTagIds);
+		}
+		List<GoodsVO> list = goodsDao.findGoodsList(searchVO);
+		populateSubTags(list);
+		return list;
+	}
+
+	@Override
 	public GoodsVO getGoodsDetail(int goodsId, boolean incrementView) {
 		if (incrementView) {
 			goodsDao.incrementViewCount(goodsId);

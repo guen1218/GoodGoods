@@ -6,10 +6,10 @@
 <html>
 <head>
 <meta charset="UTF-8">
-<title>비선호 대표태그 차단 설정 - GoodGoods</title>
+<title>숨길 장르 설정 - GoodGoods</title>
 <script>
-	function clearAllTags() {
-		document.querySelectorAll('input[name="mainTagIds"]').forEach(cb => {
+	function clearAllPageTags() {
+		document.querySelectorAll('#blockPageForm input[name="mainTagIds"]').forEach(cb => {
 			cb.checked = false;
 		});
 	}
@@ -26,53 +26,71 @@
 				<jsp:include page="/include/mypageTabs.jsp" />
 			</c:if>
 
-			<div class="panel">
-				<div class="page-header">
-					<h2>비선호 대표태그(장르/컨셉) 차단 설정</h2>
+			<div class="gg-card p-4 p-md-5">
+				<div class="d-flex justify-content-between align-items-start flex-wrap gap-2 pb-3 mb-4 border-bottom">
+					<div>
+						<h2 class="h4 gg-section-title mb-1">
+							<i class="bi bi-eye-slash-fill text-danger me-2"></i>숨길 장르 설정
+						</h2>
+						<p class="text-secondary small mb-0">
+							관심 없거나 보고 싶지 않은 장르를 선택해 저장하면 홈과 굿즈 목록, 검색 결과에서 보이지 않게 숨겨드려요.
+						</p>
+					</div>
 					<c:choose>
 						<c:when test="${not empty sessionScope.userVO}">
-							<span class="badge badge-main">회원 영구 차단 (DB 저장)</span>
+							<span class="gg-badge-main"><i class="bi bi-person-check-fill me-1"></i>내 계정에 계속 유지됨</span>
 						</c:when>
 						<c:otherwise>
-							<span class="badge badge-sub">비회원 임시 차단 (세션·쿠키 7일)</span>
+							<span class="gg-badge-sub"><i class="bi bi-laptop me-1"></i>현재 브라우저에 적용됨</span>
 						</c:otherwise>
 					</c:choose>
 				</div>
 
-				<p style="margin-top:0; color:#4f6582;">
-					노출을 원하지 않는 대표태그를 선택하여 저장하면, 메인·전체 목록·키워드 검색 결과 조회 단계에서 해당 대표태그의 굿즈가 <strong>자동으로 원천 제외</strong>됩니다.
-					<c:if test="${empty sessionScope.userVO}">
-						<br /><span style="font-size:13px; color:#2b5c9e;">* 로그인 후 설정하시면 다른 기기나 재접속 시에도 차단 설정이 영구 유지됩니다.</span>
-					</c:if>
-				</p>
+				<c:if test="${empty sessionScope.userVO}">
+					<div class="alert alert-primary border-0 rounded-4 d-flex align-items-center gap-2 small mb-4">
+						<i class="bi bi-info-circle-fill fs-5"></i>
+						<div>
+							현재 로그인하지 않은 상태여서 지금 사용 중인 브라우저에만 설정이 유지됩니다.
+							<a href="${pageContext.request.contextPath}/login.do" class="fw-bold text-decoration-underline ms-1">로그인</a>하시면 어디서 접속하든 내 취향 설정이 그대로 이어집니다.
+						</div>
+					</div>
+				</c:if>
 
-				<form action="${pageContext.request.contextPath}/tag/blockSave.do" method="post">
-					<input type="hidden" name="returnUrl" value="/tag/blockForm.do" />
+				<form id="blockPageForm" action="${pageContext.request.contextPath}/tag/blockSave.do" method="post">
+					<input type="hidden" name="returnUrl" value="${not empty sessionScope.userVO ? '/mypage/info.do' : '/main.do'}" />
 
 					<c:choose>
 						<c:when test="${not empty mainTagList}">
-							<div class="tag-card-grid">
+							<div class="row row-cols-2 row-cols-sm-3 row-cols-md-4 g-3 mb-4">
 								<c:forEach var="tag" items="${mainTagList}">
-									<label class="tag-card-item">
-										<input type="checkbox" name="mainTagIds" value="${tag.mainTagId}"
-											<c:if test="${not empty blockedTagIds and blockedTagIds.contains(tag.mainTagId)}">checked</c:if> />
-										<span><c:out value="${tag.tagName}" /></span>
-									</label>
+									<div class="col">
+										<input type="checkbox" class="btn-check gg-chip-check gg-block-check"
+											   name="mainTagIds" id="page_mtag_${tag.mainTagId}" value="${tag.mainTagId}"
+											   <c:if test="${not empty blockedTagIds and blockedTagIds.contains(tag.mainTagId)}">checked</c:if> />
+										<label class="gg-chip-label w-100 justify-content-center py-3 rounded-4 fs-6" for="page_mtag_${tag.mainTagId}">
+											<i class="bi bi-eye-slash"></i>
+											<span><c:out value="${tag.tagName}" /></span>
+										</label>
+									</div>
 								</c:forEach>
 							</div>
 						</c:when>
 						<c:otherwise>
-							<div class="empty-state">현재 등록된 활성 대표태그가 없습니다.</div>
+							<div class="gg-empty-box mb-4">현재 선택할 수 있는 장르가 없습니다.</div>
 						</c:otherwise>
 					</c:choose>
 
-					<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-						<span style="font-size:13px; color:#64748b;">
-							현재 차단 중인 대표태그: <strong>${empty blockedTagIds ? 0 : fn:length(blockedTagIds)}개</strong>
-						</span>
-						<div style="display:flex; gap:8px;">
-							<button type="button" class="btn btn-outline" onclick="clearAllTags()">전체 선택 해제</button>
-							<button type="submit" class="btn btn-primary">차단 설정 저장</button>
+					<div class="d-flex justify-content-between align-items-center flex-wrap gap-3 pt-3 border-top">
+						<div class="text-secondary small">
+							현재 숨김 중인 장르: <strong class="text-danger fs-6">${empty blockedTagIds ? 0 : fn:length(blockedTagIds)}개</strong>
+						</div>
+						<div class="d-flex gap-2">
+							<button type="button" class="btn btn-light border px-3" onclick="clearAllPageTags()">
+								<i class="bi bi-arrow-counterclockwise me-1"></i>전체 해제
+							</button>
+							<button type="submit" class="btn btn-gg-coral px-4">
+								<i class="bi bi-check2-circle me-1"></i>설정 저장하기
+							</button>
 						</div>
 					</div>
 				</form>

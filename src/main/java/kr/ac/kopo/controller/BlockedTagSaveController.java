@@ -33,16 +33,18 @@ public class BlockedTagSaveController implements Controller {
 		List<Integer> appliedIds;
 		String msg;
 		if (userVO != null) {
-			// 로그인 회원: DB(USER_BLOCKED_TAGS) 영구 저장 및 현재 세션 즉시 반영 (TAG-002)
 			appliedIds = tagService.saveUserBlockedTags(userVO.getUserId(), selectedIds);
 			session.setAttribute(BlockedTagUtil.SESSION_ATTR, appliedIds);
-			msg = "비선호 대표태그 설정이 회원 계정에 저장되었습니다. (" + appliedIds.size() + "개 차단)";
+			msg = appliedIds.isEmpty()
+					? "숨긴 장르가 모두 해제되어 전체 장르 굿즈를 볼 수 있습니다."
+					: "숨길 장르 설정이 계정에 저장되었습니다. (" + appliedIds.size() + "개 장르 숨김)";
 		} else {
-			// 비회원: 세션 및 쿠키에 임시 저장하여 사이트 탐색 중 자동 제외 (TAG-003)
 			appliedIds = tagService.filterValidActiveMainTagIds(selectedIds);
 			session.setAttribute(BlockedTagUtil.SESSION_ATTR, appliedIds);
 			BlockedTagUtil.saveGuestBlockedTagCookie(request, response, appliedIds);
-			msg = "비회원 임시 대표태그 차단 필터가 적용되었습니다. (" + appliedIds.size() + "개 차단)";
+			msg = appliedIds.isEmpty()
+					? "숨긴 장르가 모두 해제되어 전체 장르 굿즈를 볼 수 있습니다."
+					: "선택하신 " + appliedIds.size() + "개 장르 숨김 설정이 적용되었습니다.";
 		}
 
 		String returnUrl = request.getParameter("returnUrl");

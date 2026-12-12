@@ -25,8 +25,8 @@
 
 	function submitTagDelete(tagType, tagId, goodsCount) {
 		const msg = (goodsCount > 0)
-			? '이미 ' + goodsCount + '개의 굿즈에 매핑된 태그입니다.\n물리 삭제 대신 비활성화(USE_YN = N)로 전환하여 신규 등록 목록에서 제외하시겠습니까?'
-			: '매핑된 굿즈가 없는 태그입니다. 완전히 삭제하시겠습니까?';
+			? '현재 ' + goodsCount + '개의 굿즈에서 사용 중인 카테고리입니다.\n삭제 대신 [숨김] 상태로 전환하여 신규 상품 등록 목록에서만 제외하시겠습니까?'
+			: '사용 중인 굿즈가 없는 카테고리입니다. 완전히 삭제하시겠습니까?';
 		if (!confirm(msg)) {
 			return;
 		}
@@ -46,108 +46,138 @@
 		<div class="container">
 			<jsp:include page="/include/adminTabs.jsp" />
 
-			<div class="page-header">
-				<h2>대표태그·서브태그 마스터 관리</h2>
-				<span class="badge badge-soldout">ADMIN 전용</span>
+			<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+				<div>
+					<div class="text-primary fw-bold small">운영 관리 센터</div>
+					<h2 class="h4 gg-section-title mb-0">장르 · 품목 카테고리 관리</h2>
+				</div>
+				<span class="badge rounded-pill text-bg-dark px-3 py-2"><i class="bi bi-shield-check text-warning me-1"></i>운영 관리 센터</span>
 			</div>
 
-			<div class="notice-bar">
-				<span>이미 굿즈에 매핑되어 사용 중인 태그는 데이터 무결성을 위해 물리 삭제가 제한되며, <strong>비활성(N)</strong> 처리 시 신규 굿즈 등록 및 필터 선택 목록에서만 제외됩니다.</span>
+			<div class="alert alert-warning border-0 rounded-4 d-flex align-items-center gap-2 small mb-4">
+				<i class="bi bi-info-circle-fill fs-5"></i>
+				<span>이미 등록된 굿즈에서 사용 중인 카테고리는 삭제 대신 <strong>미사용</strong>으로 전환할 수 있으며, 신규 등록 시 선택 목록에서만 제외됩니다.</span>
 			</div>
 
-			<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(460px, 1fr)); gap:20px;">
-				<!-- 1. 대표태그 관리 -->
-				<div class="panel">
-					<h3 style="margin-top:0; color:#1f334d;">대표태그 (핵심 컨셉/장르)</h3>
-					<form action="${pageContext.request.contextPath}/admin/tagSave.do" method="post" style="display:flex; gap:8px; margin-bottom:16px;">
-						<input type="hidden" name="tagType" value="main" />
-						<input type="hidden" name="mode" value="add" />
-						<input type="text" name="tagName" class="input-control" maxlength="30" placeholder="신규 대표태그명 (예: 영화/드라마)" required />
-						<select name="useYn" class="input-control" style="width:110px;">
-							<option value="Y">사용(Y)</option>
-							<option value="N">비활성(N)</option>
-						</select>
-						<button type="submit" class="btn btn-primary" style="white-space:nowrap;">+ 추가</button>
-					</form>
+			<div class="row g-4">
+				<!-- 1. 장르 카테고리 관리 -->
+				<div class="col-lg-6">
+					<div class="gg-card p-4 h-100">
+						<h3 class="h5 gg-section-title mb-3">
+							<i class="bi bi-bookmark-star-fill text-primary me-2"></i>장르 카테고리
+						</h3>
 
-					<table class="data-table">
-						<tr>
-							<th width="11%">ID</th>
-							<th>대표태그명</th>
-							<th width="16%">매핑수</th>
-							<th width="20%">사용여부</th>
-							<th width="24%">관리</th>
-						</tr>
-						<c:forEach var="mTag" items="${mainTagList}">
-							<tr>
-								<td>${mTag.mainTagId}</td>
-								<td>
-									<input type="text" id="mainName_${mTag.mainTagId}" class="input-control"
-										   style="padding:5px 8px; font-size:13px;" value="<c:out value='${mTag.tagName}' />" />
-								</td>
-								<td>${mTag.goodsCount}건</td>
-								<td>
-									<select id="mainUse_${mTag.mainTagId}" class="input-control" style="padding:5px 6px; font-size:13px;">
-										<option value="Y" <c:if test="${mTag.useYn eq 'Y'}">selected</c:if>>사용(Y)</option>
-										<option value="N" <c:if test="${mTag.useYn eq 'N'}">selected</c:if>>비활성(N)</option>
-									</select>
-								</td>
-								<td>
-									<button type="button" class="btn btn-secondary btn-sm" onclick="submitTagUpdate('main', ${mTag.mainTagId})">저장</button>
-									<button type="button" class="btn btn-outline btn-sm" onclick="submitTagDelete('main', ${mTag.mainTagId}, ${mTag.goodsCount})">삭제</button>
-								</td>
-							</tr>
-						</c:forEach>
-					</table>
+						<form action="${pageContext.request.contextPath}/admin/tagSave.do" method="post" class="d-flex gap-2 mb-3">
+							<input type="hidden" name="tagType" value="main" />
+							<input type="hidden" name="mode" value="add" />
+							<input type="text" name="tagName" class="form-control form-control-sm" maxlength="30"
+								   placeholder="새 장르 이름 (예: 영화/드라마)" required />
+							<select name="useYn" class="form-select form-select-sm" style="width:115px;">
+								<option value="Y">사용중</option>
+								<option value="N">미사용</option>
+							</select>
+							<button type="submit" class="btn btn-gg-primary btn-sm px-3 text-nowrap">+ 추가</button>
+						</form>
+
+						<div class="table-responsive">
+							<table class="table gg-table">
+								<thead>
+									<tr>
+										<th>번호</th>
+										<th>장르 이름</th>
+										<th class="text-center">등록 상품</th>
+										<th>노출</th>
+										<th class="text-end">관리</th>
+									</tr>
+								</thead>
+								<tbody>
+									<c:forEach var="mTag" items="${mainTagList}">
+										<tr>
+											<td class="text-secondary small">#${mTag.mainTagId}</td>
+											<td>
+												<input type="text" id="mainName_${mTag.mainTagId}" class="form-control form-control-sm"
+													   value="<c:out value='${mTag.tagName}' />" />
+											</td>
+											<td class="text-center small fw-semibold">${mTag.goodsCount}개</td>
+											<td>
+												<select id="mainUse_${mTag.mainTagId}" class="form-select form-select-sm">
+													<option value="Y" <c:if test="${mTag.useYn eq 'Y'}">selected</c:if>>사용</option>
+													<option value="N" <c:if test="${mTag.useYn eq 'N'}">selected</c:if>>숨김</option>
+												</select>
+											</td>
+											<td class="text-end text-nowrap">
+												<button type="button" class="btn btn-gg-soft btn-sm" onclick="submitTagUpdate('main', ${mTag.mainTagId})">저장</button>
+												<button type="button" class="btn btn-light border btn-sm text-danger"
+														onclick="submitTagDelete('main', ${mTag.mainTagId}, ${mTag.goodsCount})">삭제</button>
+											</td>
+										</tr>
+									</c:forEach>
+								</tbody>
+							</table>
+						</div>
+					</div>
 				</div>
 
-				<!-- 2. 서브태그 관리 -->
-				<div class="panel">
-					<h3 style="margin-top:0; color:#1f334d;">서브태그 (품목/속성)</h3>
-					<form action="${pageContext.request.contextPath}/admin/tagSave.do" method="post" style="display:flex; gap:8px; margin-bottom:16px;">
-						<input type="hidden" name="tagType" value="sub" />
-						<input type="hidden" name="mode" value="add" />
-						<input type="text" name="tagName" class="input-control" maxlength="30" placeholder="신규 서브태그명 (예: 머그컵/텀블러)" required />
-						<select name="useYn" class="input-control" style="width:110px;">
-							<option value="Y">사용(Y)</option>
-							<option value="N">비활성(N)</option>
-						</select>
-						<button type="submit" class="btn btn-primary" style="white-space:nowrap;">+ 추가</button>
-					</form>
+				<!-- 2. 품목 카테고리 관리 -->
+				<div class="col-lg-6">
+					<div class="gg-card p-4 h-100">
+						<h3 class="h5 gg-section-title mb-3">
+							<i class="bi bi-tags-fill text-primary me-2"></i>굿즈 품목 종류
+						</h3>
 
-					<table class="data-table">
-						<tr>
-							<th width="11%">ID</th>
-							<th>서브태그명</th>
-							<th width="16%">매핑수</th>
-							<th width="20%">사용여부</th>
-							<th width="24%">관리</th>
-						</tr>
-						<c:forEach var="sTag" items="${subTagList}">
-							<tr>
-								<td>${sTag.subTagId}</td>
-								<td>
-									<input type="text" id="subName_${sTag.subTagId}" class="input-control"
-										   style="padding:5px 8px; font-size:13px;" value="<c:out value='${sTag.tagName}' />" />
-								</td>
-								<td>${sTag.goodsCount}건</td>
-								<td>
-									<select id="subUse_${sTag.subTagId}" class="input-control" style="padding:5px 6px; font-size:13px;">
-										<option value="Y" <c:if test="${sTag.useYn eq 'Y'}">selected</c:if>>사용(Y)</option>
-										<option value="N" <c:if test="${sTag.useYn eq 'N'}">selected</c:if>>비활성(N)</option>
-									</select>
-								</td>
-								<td>
-									<button type="button" class="btn btn-secondary btn-sm" onclick="submitTagUpdate('sub', ${sTag.subTagId})">저장</button>
-									<button type="button" class="btn btn-outline btn-sm" onclick="submitTagDelete('sub', ${sTag.subTagId}, ${sTag.goodsCount})">삭제</button>
-								</td>
-							</tr>
-						</c:forEach>
-					</table>
+						<form action="${pageContext.request.contextPath}/admin/tagSave.do" method="post" class="d-flex gap-2 mb-3">
+							<input type="hidden" name="tagType" value="sub" />
+							<input type="hidden" name="mode" value="add" />
+							<input type="text" name="tagName" class="form-control form-control-sm" maxlength="30"
+								   placeholder="새 품목 이름 (예: 머그컵/텀블러)" required />
+							<select name="useYn" class="form-select form-select-sm" style="width:115px;">
+								<option value="Y">사용중</option>
+								<option value="N">미사용</option>
+							</select>
+							<button type="submit" class="btn btn-gg-primary btn-sm px-3 text-nowrap">+ 추가</button>
+						</form>
+
+						<div class="table-responsive">
+							<table class="table gg-table">
+								<thead>
+									<tr>
+										<th>번호</th>
+										<th>품목 이름</th>
+										<th class="text-center">등록 상품</th>
+										<th>노출</th>
+										<th class="text-end">관리</th>
+									</tr>
+								</thead>
+								<tbody>
+									<c:forEach var="sTag" items="${subTagList}">
+										<tr>
+											<td class="text-secondary small">#${sTag.subTagId}</td>
+											<td>
+												<input type="text" id="subName_${sTag.subTagId}" class="form-control form-control-sm"
+													   value="<c:out value='${sTag.tagName}' />" />
+											</td>
+											<td class="text-center small fw-semibold">${sTag.goodsCount}개</td>
+											<td>
+												<select id="subUse_${sTag.subTagId}" class="form-select form-select-sm">
+													<option value="Y" <c:if test="${sTag.useYn eq 'Y'}">selected</c:if>>사용</option>
+													<option value="N" <c:if test="${sTag.useYn eq 'N'}">selected</c:if>>숨김</option>
+												</select>
+											</td>
+											<td class="text-end text-nowrap">
+												<button type="button" class="btn btn-gg-soft btn-sm" onclick="submitTagUpdate('sub', ${sTag.subTagId})">저장</button>
+												<button type="button" class="btn btn-light border btn-sm text-danger"
+														onclick="submitTagDelete('sub', ${sTag.subTagId}, ${sTag.goodsCount})">삭제</button>
+											</td>
+										</tr>
+									</c:forEach>
+								</tbody>
+							</table>
+						</div>
+					</div>
 				</div>
 			</div>
 
-			<form id="tagManageForm" action="${pageContext.request.contextPath}/admin/tagSave.do" method="post" style="display:none;">
+			<form id="tagManageForm" action="${pageContext.request.contextPath}/admin/tagSave.do" method="post" class="d-none">
 				<input type="hidden" id="tmTagType" name="tagType" />
 				<input type="hidden" id="tmMode" name="mode" />
 				<input type="hidden" id="tmTagId" name="tagId" />

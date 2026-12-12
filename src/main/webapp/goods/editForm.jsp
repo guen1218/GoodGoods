@@ -9,7 +9,7 @@
 <script>
 	function validateEditForm(form) {
 		if (!form.mainTagId.value) {
-			alert('대표태그를 1개 선택해주세요.');
+			alert('굿즈 장르를 선택해주세요.');
 			form.mainTagId.focus();
 			return false;
 		}
@@ -38,83 +38,104 @@
 
 	<section class="main-content">
 		<div class="container">
-			<div class="panel form-box" style="max-width:740px;">
-				<div class="page-header">
-					<h2>굿즈 정보 수정</h2>
-				</div>
-
-				<form action="${pageContext.request.contextPath}/goods/edit.do" method="post"
-					  enctype="multipart/form-data" onsubmit="return validateEditForm(this);">
-					<input type="hidden" name="goodsId" value="${goods.goodsId}" />
-
-					<div class="form-group">
-						<label for="mainTagId">대표태그 (장르/컨셉 1개 필수) *</label>
-						<select id="mainTagId" name="mainTagId" class="input-control" required>
-							<option value="">-- 대표태그 선택 --</option>
-							<c:forEach var="mTag" items="${mainTagList}">
-								<option value="${mTag.mainTagId}" <c:if test="${goods.mainTagId eq mTag.mainTagId}">selected</c:if>>
-									<c:out value="${mTag.tagName}" />
-								</option>
-							</c:forEach>
-						</select>
-					</div>
-
-					<div class="form-group">
-						<label>서브태그 (품목/속성 다중 선택 가능)</label>
-						<div class="tag-check-list" style="padding:12px; border:1px solid #dceaf8; border-radius:8px; background-color:#f9fbfe;">
-							<c:forEach var="sTag" items="${subTagList}">
-								<label class="tag-chip-label">
-									<input type="checkbox" name="subTagIds" value="${sTag.subTagId}"
-										<c:if test="${not empty goods.subTagIds and goods.subTagIds.contains(sTag.subTagId)}">checked</c:if> />
-									#<c:out value="${sTag.tagName}" />
-								</label>
-							</c:forEach>
+			<div class="row justify-content-center">
+				<div class="col-lg-8">
+					<div class="gg-card p-4 p-md-5">
+						<div class="d-flex justify-content-between align-items-center pb-3 mb-4 border-bottom">
+							<div>
+								<div class="text-primary fw-bold small">CREATOR STUDIO</div>
+								<h2 class="h4 gg-section-title mb-0">굿즈 정보 수정</h2>
+							</div>
+							<span class="gg-badge-sub">상품번호 #${goods.goodsId}</span>
 						</div>
-					</div>
 
-					<div class="form-group">
-						<label for="goodsName">상품명 *</label>
-						<input type="text" id="goodsName" name="goodsName" class="input-control" maxlength="100"
-							   value="<c:out value='${goods.goodsName}' />" required />
-					</div>
+						<form action="${pageContext.request.contextPath}/goods/edit.do" method="post"
+							  enctype="multipart/form-data" onsubmit="return validateEditForm(this);">
+							<input type="hidden" name="goodsId" value="${goods.goodsId}" />
 
-					<div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
-						<div class="form-group">
-							<label for="price">판매 가격 (원) *</label>
-							<input type="number" id="price" name="price" class="input-control" min="0" max="99999999" value="${goods.price}" required />
-						</div>
-						<div class="form-group">
-							<label for="stock">잔여 재고 수량 (개) *</label>
-							<input type="number" id="stock" name="stock" class="input-control" min="0" max="99999" value="${goods.stock}" required />
-						</div>
-					</div>
+							<div class="mb-4">
+								<label for="mainTagId" class="form-label fw-bold small">굿즈 장르 <span class="text-danger">*</span></label>
+								<select id="mainTagId" name="mainTagId" class="form-select" required>
+									<option value="">-- 장르 선택 --</option>
+									<c:forEach var="mTag" items="${mainTagList}">
+										<option value="${mTag.mainTagId}" <c:if test="${goods.mainTagId eq mTag.mainTagId}">selected</c:if>>
+											<c:out value="${mTag.tagName}" />
+										</option>
+									</c:forEach>
+								</select>
+							</div>
 
-					<div class="form-group">
-						<label for="goodsImage">대표 이미지 변경 (미선택 시 기존 이미지 유지)</label>
-						<c:if test="${not empty goods.imagePath}">
-							<div style="display:flex; align-items:center; gap:14px; margin-bottom:8px; padding:10px; background:#f8fafc; border-radius:8px; border:1px solid #e2e8f0;">
-								<img src="${pageContext.request.contextPath}${goods.imagePath}" alt="현재 이미지" style="width:64px; height:64px; object-fit:cover; border-radius:6px;" />
-								<div>
-									<div style="font-size:13px; color:#334155;">현재 파일: <c:out value="${empty goods.origImageName ? goods.imagePath : goods.origImageName}" /></div>
-									<label style="font-size:12px; color:#b91c1c; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:4px; margin-top:4px;">
-										<input type="checkbox" name="removeImage" value="Y" /> 기존 이미지 삭제
-									</label>
+							<div class="mb-4">
+								<label class="form-label fw-bold small d-block">굿즈 종류 (여러 개 선택 가능)</label>
+								<div class="p-3 rounded-4 bg-light border d-flex flex-wrap gap-2">
+									<c:forEach var="sTag" items="${subTagList}">
+										<input type="checkbox" class="btn-check gg-chip-check"
+											   name="subTagIds" id="edit_stag_${sTag.subTagId}" value="${sTag.subTagId}"
+											   <c:if test="${not empty goods.subTagIds and goods.subTagIds.contains(sTag.subTagId)}">checked</c:if> />
+										<label class="gg-chip-label" for="edit_stag_${sTag.subTagId}">
+											#<c:out value="${sTag.tagName}" />
+										</label>
+									</c:forEach>
 								</div>
 							</div>
-						</c:if>
-						<input type="file" id="goodsImage" name="goodsImage" class="input-control" accept=".jpg,.jpeg,.png,.webp" />
-					</div>
 
-					<div class="form-group">
-						<label for="description">상품 상세 설명 *</label>
-						<textarea id="description" name="description" class="input-control" rows="8" maxlength="2000" required><c:out value="${goods.description}" /></textarea>
-					</div>
+							<div class="mb-4">
+								<label for="goodsName" class="form-label fw-bold small">굿즈 상품명 <span class="text-danger">*</span></label>
+								<input type="text" id="goodsName" name="goodsName" class="form-control" maxlength="100"
+									   value="<c:out value='${goods.goodsName}' />" required />
+							</div>
 
-					<div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
-						<a href="${pageContext.request.contextPath}/goods/detail.do?goodsId=${goods.goodsId}" class="btn btn-outline">취소</a>
-						<button type="submit" class="btn btn-primary">수정 내용 저장</button>
+							<div class="row g-3 mb-4">
+								<div class="col-sm-6">
+									<label for="price" class="form-label fw-bold small">판매 가격 <span class="text-danger">*</span></label>
+									<div class="input-group">
+										<input type="number" id="price" name="price" class="form-control" min="0" max="99999999" value="${goods.price}" required />
+										<span class="input-group-text bg-light fw-semibold">원</span>
+									</div>
+								</div>
+								<div class="col-sm-6">
+									<label for="stock" class="form-label fw-bold small">잔여 재고 수량 <span class="text-danger">*</span></label>
+									<div class="input-group">
+										<input type="number" id="stock" name="stock" class="form-control" min="0" max="99999" value="${goods.stock}" required />
+										<span class="input-group-text bg-light fw-semibold">개</span>
+									</div>
+								</div>
+							</div>
+
+							<div class="mb-4">
+								<label for="goodsImage" class="form-label fw-bold small">대표 이미지 변경 (미첨부 시 기존 이미지 유지)</label>
+								<c:if test="${not empty goods.imagePath}">
+									<div class="d-flex align-items-center gap-3 p-3 mb-2 rounded-4 bg-light border">
+										<img src="${pageContext.request.contextPath}${goods.imagePath}" alt="현재 이미지"
+											 class="rounded-3 border" style="width:72px; height:72px; object-fit:cover;" />
+										<div>
+											<div class="small fw-semibold text-dark mb-1">
+												현재 파일: <c:out value="${empty goods.origImageName ? goods.imagePath : goods.origImageName}" />
+											</div>
+											<div class="form-check">
+												<input class="form-check-input" type="checkbox" name="removeImage" value="Y" id="removeImgChk" />
+												<label class="form-check-label small text-danger fw-semibold" for="removeImgChk">기존 이미지 삭제하기</label>
+											</div>
+										</div>
+									</div>
+								</c:if>
+								<input type="file" id="goodsImage" name="goodsImage" class="form-control" accept=".jpg,.jpeg,.png,.webp" />
+							</div>
+
+							<div class="mb-4">
+								<label for="description" class="form-label fw-bold small">상품 상세 설명 <span class="text-danger">*</span></label>
+								<textarea id="description" name="description" class="form-control" rows="7" maxlength="2000" required><c:out value="${goods.description}" /></textarea>
+							</div>
+
+							<div class="d-flex justify-content-end gap-2 pt-3 border-top">
+								<a href="${pageContext.request.contextPath}/goods/detail.do?goodsId=${goods.goodsId}" class="btn btn-light border px-4">취소</a>
+								<button type="submit" class="btn btn-gg-primary px-4">
+									<i class="bi bi-save me-1"></i>수정 내용 저장
+								</button>
+							</div>
+						</form>
 					</div>
-				</form>
+				</div>
 			</div>
 		</div>
 	</section>

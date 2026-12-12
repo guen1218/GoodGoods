@@ -13,7 +13,7 @@ public class BlockedTagFormController implements Controller {
 		TagService tagService = new TagServiceImpl();
 		request.setAttribute("mainTagList", tagService.getActiveMainTags());
 		request.setAttribute("blockedTagIds", BlockedTagUtil.getEffectiveBlockedTagIds(request));
-		request.setAttribute("activeTab", "blocked");
+		request.setAttribute("activeTab", "info");
 		return "/tag/blockForm.jsp";
 	}
 }

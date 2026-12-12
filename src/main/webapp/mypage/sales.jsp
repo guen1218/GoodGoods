@@ -17,7 +17,7 @@
 	}
 
 	function confirmSellerCancel(orderItemId) {
-		if (!confirm('판매자 권한으로 해당 주문 항목을 취소하시겠습니까?\n취소 즉시 상품 재고가 복구됩니다.')) {
+		if (!confirm('해당 주문을 판매 취소하시겠습니까?\n취소 시 상품의 판매 수량이 원래대로 복구됩니다.')) {
 			return;
 		}
 		const form = document.getElementById('sellerCancelForm');
@@ -35,110 +35,139 @@
 		<div class="container">
 			<jsp:include page="/include/mypageTabs.jsp" />
 
-			<div class="page-header">
-				<h2>내 판매(접수 주문) 관리 및 현황</h2>
-				<a href="${pageContext.request.contextPath}/goods/writeForm.do" class="btn btn-primary btn-sm">+ 새 굿즈 등록</a>
+			<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+				<div>
+					<div class="text-primary fw-bold small">MY SHOP</div>
+					<h2 class="h4 gg-section-title mb-0">내 판매 현황 및 발송 관리</h2>
+				</div>
+				<a href="${pageContext.request.contextPath}/goods/writeForm.do" class="btn btn-gg-primary btn-sm rounded-pill px-3">
+					<i class="bi bi-plus-lg me-1"></i>새 굿즈 등록
+				</a>
 			</div>
 
-			<!-- 개인 판매 요약 (ORDER-004 사용자 요약 연동) -->
-			<div class="stat-grid">
-				<div class="stat-card">
-					<div class="stat-label">누적 유효 판매 건수 (취소 제외)</div>
-					<div class="stat-value">${validSalesCount}건</div>
+			<!-- 개인 판매 요약 KPI 카드 (ORDER-004 사용자) -->
+			<div class="row g-3 mb-4">
+				<div class="col-md-6">
+					<div class="gg-card p-4 d-flex align-items-center gap-3">
+						<div class="gg-stat-icon" style="background:#eef2ff; color:#4f46e5;">
+							<i class="bi bi-receipt-cutoff"></i>
+						</div>
+						<div>
+							<div class="text-secondary small fw-semibold">총 판매 건수</div>
+							<div class="fs-3 fw-bolder text-dark">${validSalesCount}<span class="fs-6 ms-1">건</span></div>
+						</div>
+					</div>
 				</div>
-				<div class="stat-card">
-					<div class="stat-label">누적 총 판매 금액 (취소 제외)</div>
-					<div class="stat-value"><fmt:formatNumber value="${validSalesAmount}" pattern="#,###" />원</div>
+				<div class="col-md-6">
+					<div class="gg-card p-4 d-flex align-items-center gap-3">
+						<div class="gg-stat-icon" style="background:#ecfdf5; color:#059669;">
+							<i class="bi bi-cash-stack"></i>
+						</div>
+						<div>
+							<div class="text-secondary small fw-semibold">총 판매 금액</div>
+							<div class="fs-3 fw-bolder text-primary"><fmt:formatNumber value="${validSalesAmount}" pattern="#,###" /><span class="fs-6 ms-1">원</span></div>
+						</div>
+					</div>
 				</div>
 			</div>
 
 			<c:choose>
 				<c:when test="${not empty salesList}">
-					<div class="panel" style="padding:0; overflow-x:auto;">
-						<table class="data-table">
-							<tr>
-								<th width="11%">주문번호/일시</th>
-								<th width="22%">판매 굿즈</th>
-								<th width="27%">구매자 / 배송지 정보</th>
-								<th width="13%">수량 / 결제액</th>
-								<th width="10%">현재 상태</th>
-								<th width="17%">배송 상태 변경 / 취소</th>
-							</tr>
-							<c:forEach var="item" items="${salesList}">
-								<tr>
-									<td style="font-size:12px;">
-										<strong>#${item.orderId}</strong><br />
-										<span style="color:#64748b;"><c:out value="${item.orderDate}" /></span>
-									</td>
-									<td style="text-align:left;">
-										<span class="badge badge-main"><c:out value="${item.mainTagName}" /></span>
-										<div style="margin-top:4px;">
-											<a href="${pageContext.request.contextPath}/goods/detail.do?goodsId=${item.goodsId}" style="font-weight:700; color:#1f2937;">
-												<c:out value="${item.goodsName}" />
-											</a>
-										</div>
-									</td>
-									<td style="text-align:left; font-size:12px; line-height:1.5;">
-										<div><strong>구매자:</strong> <c:out value="${item.buyerNickname}" /></div>
-										<div><strong>수령인:</strong> <c:out value="${item.receiverName}" /> (<c:out value="${item.receiverPhone}" />)</div>
-										<div><strong>주소:</strong> <c:out value="${item.deliveryAddress}" /></div>
-										<c:if test="${not empty item.deliveryMemo}">
-											<div style="color:#2b5c9e;"><strong>메모:</strong> <c:out value="${item.deliveryMemo}" /></div>
-										</c:if>
-									</td>
-									<td>
-										${item.quantity}개<br />
-										<strong style="color:#2b5c9e;"><fmt:formatNumber value="${item.subTotal}" pattern="#,###" />원</strong>
-									</td>
-									<td>
-										<span class="badge status-${item.itemStatus}">${item.statusLabel}</span>
-									</td>
-									<td>
-										<c:choose>
-											<c:when test="${item.itemStatus eq 'CANCELLED'}">
-												<span style="font-size:12px; color:#b91c1c;">취소 완료</span>
-											</c:when>
-											<c:when test="${item.itemStatus eq 'DELIVERED'}">
-												<span style="font-size:12px; color:#15803d; font-weight:600;">배송 완료됨</span>
-											</c:when>
-											<c:otherwise>
-												<div style="display:flex; gap:4px; justify-content:center; margin-bottom:6px;">
-													<select id="statusSel_${item.orderItemId}" class="input-control" style="padding:4px 6px; font-size:12px; width:100px;">
-														<c:if test="${item.itemStatus eq 'PAID'}">
-															<option value="PAID" selected>결제완료</option>
-														</c:if>
-														<c:if test="${item.itemStatus eq 'PAID' or item.itemStatus eq 'PREPARING'}">
-															<option value="PREPARING" <c:if test="${item.itemStatus eq 'PREPARING'}">selected</c:if>>배송준비</option>
-														</c:if>
-														<option value="SHIPPING" <c:if test="${item.itemStatus eq 'SHIPPING'}">selected</c:if>>배송중</option>
-														<option value="DELIVERED">배송완료</option>
-													</select>
-													<button type="button" class="btn btn-primary btn-sm" onclick="submitSellerStatus(${item.orderItemId})">변경</button>
+					<div class="gg-card overflow-hidden">
+						<div class="table-responsive">
+							<table class="table gg-table">
+								<thead>
+									<tr>
+										<th>주문번호 / 일시</th>
+										<th>판매 굿즈</th>
+										<th>구매자 및 배송지</th>
+										<th class="text-end">수량 / 결제액</th>
+										<th class="text-center">현재 상태</th>
+										<th class="text-center" style="min-width:190px;">배송 상태 갱신 / 취소</th>
+									</tr>
+								</thead>
+								<tbody>
+									<c:forEach var="item" items="${salesList}">
+										<tr>
+											<td class="small">
+												<strong class="text-dark">#${item.orderId}</strong>
+												<div class="text-secondary"><c:out value="${item.orderDate}" /></div>
+											</td>
+											<td>
+												<span class="gg-badge-main mb-1 d-inline-block"><c:out value="${item.mainTagName}" /></span>
+												<div>
+													<a href="${pageContext.request.contextPath}/goods/detail.do?goodsId=${item.goodsId}"
+													   class="fw-bold text-dark">
+														<c:out value="${item.goodsName}" />
+													</a>
 												</div>
-												<c:if test="${item.cancellable}">
-													<button type="button" class="btn btn-danger btn-sm" style="width:100%;" onclick="confirmSellerCancel(${item.orderItemId})">판매 취소</button>
+											</td>
+											<td class="small">
+												<div><span class="text-secondary">구매자:</span> <strong><c:out value="${item.buyerNickname}" /></strong></div>
+												<div><span class="text-secondary">수령인:</span> <c:out value="${item.receiverName}" /> (<c:out value="${item.receiverPhone}" />)</div>
+												<div class="text-secondary"><c:out value="${item.deliveryAddress}" /></div>
+												<c:if test="${not empty item.deliveryMemo}">
+													<div class="text-primary fw-semibold"><i class="bi bi-chat-dots me-1"></i><c:out value="${item.deliveryMemo}" /></div>
 												</c:if>
-											</c:otherwise>
-										</c:choose>
-									</td>
-								</tr>
-							</c:forEach>
-						</table>
+											</td>
+											<td class="text-end">
+												<div class="small text-secondary">${item.quantity}개</div>
+												<strong class="text-primary"><fmt:formatNumber value="${item.subTotal}" pattern="#,###" />원</strong>
+											</td>
+											<td class="text-center">
+												<span class="status-pill status-${item.itemStatus}">${item.statusLabel}</span>
+											</td>
+											<td class="text-center">
+												<c:choose>
+													<c:when test="${item.itemStatus eq 'CANCELLED'}">
+														<span class="text-danger small fw-semibold">취소 완료</span>
+													</c:when>
+													<c:when test="${item.itemStatus eq 'DELIVERED'}">
+														<span class="text-success small fw-bold"><i class="bi bi-check-all me-1"></i>배송 완료됨</span>
+													</c:when>
+													<c:otherwise>
+														<div class="input-group input-group-sm mb-1">
+															<select id="statusSel_${item.orderItemId}" class="form-select">
+																<c:if test="${item.itemStatus eq 'PAID'}">
+																	<option value="PAID" selected>결제완료</option>
+																</c:if>
+																<c:if test="${item.itemStatus eq 'PAID' or item.itemStatus eq 'PREPARING'}">
+																	<option value="PREPARING" <c:if test="${item.itemStatus eq 'PREPARING'}">selected</c:if>>배송준비</option>
+																</c:if>
+																<option value="SHIPPING" <c:if test="${item.itemStatus eq 'SHIPPING'}">selected</c:if>>배송중</option>
+																<option value="DELIVERED">배송완료</option>
+															</select>
+															<button type="button" class="btn btn-gg-primary" onclick="submitSellerStatus(${item.orderItemId})">변경</button>
+														</div>
+														<c:if test="${item.cancellable}">
+															<button type="button" class="btn btn-outline-danger btn-sm w-100"
+																	onclick="confirmSellerCancel(${item.orderItemId})">판매 취소</button>
+														</c:if>
+													</c:otherwise>
+												</c:choose>
+											</td>
+										</tr>
+									</c:forEach>
+								</tbody>
+							</table>
+						</div>
 					</div>
 
-					<form id="sellerStatusForm" action="${pageContext.request.contextPath}/order/statusUpdate.do" method="post" style="display:none;">
+					<form id="sellerStatusForm" action="${pageContext.request.contextPath}/order/statusUpdate.do" method="post" class="d-none">
 						<input type="hidden" name="orderItemId" />
 						<input type="hidden" name="nextStatus" />
 					</form>
-					<form id="sellerCancelForm" action="${pageContext.request.contextPath}/order/cancel.do" method="post" style="display:none;">
+					<form id="sellerCancelForm" action="${pageContext.request.contextPath}/order/cancel.do" method="post" class="d-none">
 						<input type="hidden" name="orderItemId" />
 						<input type="hidden" name="returnUrl" value="/mypage/sales.do" />
 					</form>
 				</c:when>
 				<c:otherwise>
-					<div class="empty-state">
-						<p style="margin:0 0 12px; font-weight:700; color:#334155;">아직 접수된 판매 주문 내역이 없습니다.</p>
-						<a href="${pageContext.request.contextPath}/goods/writeForm.do" class="btn btn-primary btn-sm">내 굿즈 등록하기</a>
+					<div class="gg-empty-box">
+						<i class="bi bi-inbox fs-1 text-secondary opacity-50 d-block mb-2"></i>
+						<h5 class="fw-bold text-dark mb-1">접수된 판매 주문 내역이 없습니다</h5>
+						<p class="text-secondary small mb-3">나만의 굿즈를 등록하고 크리에이터 판매를 시작해보세요!</p>
+						<a href="${pageContext.request.contextPath}/goods/writeForm.do" class="btn btn-gg-primary rounded-pill px-4">내 굿즈 등록하기</a>
 					</div>
 				</c:otherwise>
 			</c:choose>

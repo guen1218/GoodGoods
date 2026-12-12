@@ -57,3 +57,10 @@ GoodGoods (굿즈 판매 사이트) URI 매핑 명세
 태그등록/수정                 /admin/tagSave.do           kr.ac.kopo.controller.AdminTagSaveController            /common/alert.jsp
 전체굿즈관리                  /admin/goods.do             kr.ac.kopo.controller.AdminGoodsListController          /admin/goods.jsp
 굿즈숨김/복구처리             /admin/goodsStatus.do       kr.ac.kopo.controller.AdminGoodsStatusController        /common/alert.jsp
+관리자이벤트관리              /admin/events.do            kr.ac.kopo.controller.AdminEventListController          /admin/events.jsp
+관리자이벤트등록              /admin/eventWrite.do        kr.ac.kopo.controller.AdminEventWriteController         /common/alert.jsp
+관리자이벤트상태변경          /admin/eventStatus.do       kr.ac.kopo.controller.AdminEventStatusController        /common/alert.jsp
+
+[9. 이벤트/기획전 (EVENT-001 ~ EVENT-002)]
+이벤트목록조회                /event/list.do              kr.ac.kopo.controller.EventListController               /event/list.jsp
+이벤트상세및추천굿즈조회      /event/detail.do            kr.ac.kopo.controller.EventDetailController             /event/detail.jsp

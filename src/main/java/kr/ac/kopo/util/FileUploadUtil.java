@@ -77,6 +77,10 @@ public class FileUploadUtil {
 		if (savedPath == null || savedPath.isBlank()) {
 			return;
 		}
+		// 정적 번들 이미지(/resources/...)는 보존하고 동적 업로드 경로(/upload/...)만 삭제
+		if (!savedPath.startsWith(UPLOAD_WEB_DIR + "/")) {
+			return;
+		}
 		try {
 			String realPath = request.getServletContext().getRealPath(savedPath);
 			if (realPath != null) {

@@ -29,6 +29,8 @@ public interface GoodsService {
 
 	List<GoodsVO> getLatestGoodsForMain(List<Integer> blockedMainTagIds, int limit);
 
+	List<GoodsVO> getPopularGoodsForMain(List<Integer> blockedMainTagIds, int limit);
+
 	GoodsVO getGoodsDetail(int goodsId, boolean incrementView);
 
 	int registerGoods(GoodsVO goods, List<Integer> subTagIds) throws Exception;

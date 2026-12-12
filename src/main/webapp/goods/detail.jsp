@@ -8,6 +8,16 @@
 <meta charset="UTF-8">
 <title><c:out value="${goods.goodsName}" /> - GoodGoods</title>
 <script>
+	function stepDetailQty(delta) {
+		const qtyInput = document.getElementById('buyQuantity');
+		if (!qtyInput) return;
+		const maxStock = parseInt(qtyInput.getAttribute('max'), 10);
+		let val = parseInt(qtyInput.value || '1', 10) + delta;
+		if (val < 1) val = 1;
+		if (val > maxStock) val = maxStock;
+		qtyInput.value = val;
+	}
+
 	function submitAddCart() {
 		const qtyInput = document.getElementById('buyQuantity');
 		const maxStock = parseInt(qtyInput.getAttribute('max'), 10);
@@ -39,7 +49,7 @@
 	}
 
 	function confirmDeleteGoods() {
-		if (confirm('이 굿즈를 삭제하시겠습니까?\n(주문 이력이 존재하는 상품은 거래 내역 보존을 위해 판매 중단 상태로 전환됩니다.)')) {
+		if (confirm('이 굿즈를 삭제하시겠습니까?\n이미 주문 내역이 있는 상품은 구매자 보호를 위해 판매 중단 상태로 전환됩니다.')) {
 			document.getElementById('deleteGoodsForm').submit();
 		}
 	}
@@ -52,167 +62,221 @@
 
 	<section class="main-content">
 		<div class="container">
-			<div style="margin-bottom:14px;">
-				<a href="${pageContext.request.contextPath}/goods/list.do" style="color:#2b5c9e; font-weight:600; font-size:13px;">&larr; 굿즈 목록으로 돌아가기</a>
+			<div class="mb-3">
+				<a href="${pageContext.request.contextPath}/goods/list.do" class="text-secondary fw-semibold small text-decoration-none">
+					<i class="bi bi-arrow-left me-1"></i>전체 굿즈 목록으로 돌아가기
+				</a>
 			</div>
 
 			<c:if test="${goods.status ne 'ON_SALE'}">
-				<div class="notice-bar" style="background-color:#fef2f2; border-color:#fecaca; color:#991b1b;">
-					<span>현재 이 굿즈는 <strong><c:out value="${goods.status}" /></strong> 상태이므로 일반 목록 및 검색 결과에 노출되지 않습니다.</span>
+				<div class="alert alert-danger border-0 rounded-4 d-flex align-items-center gap-2 mb-4">
+					<i class="bi bi-exclamation-octagon-fill fs-5"></i>
+					<span>현재 이 굿즈는 <strong>${goods.status eq 'BLIND' ? '운영정책에 따른 노출 제한' : '판매 종료'}</strong> 상태여서 일반 목록과 검색에는 노출되지 않습니다.</span>
 				</div>
 			</c:if>
 
-			<!-- 상단 상품 요약 카드 (GOODS-002) -->
-			<div class="panel detail-grid">
-				<div class="detail-image-box">
-					<c:choose>
-						<c:when test="${not empty goods.imagePath}">
-							<img src="${pageContext.request.contextPath}${goods.imagePath}" alt="<c:out value='${goods.goodsName}' />" />
-						</c:when>
-						<c:otherwise>
-							<span>NO IMAGE</span>
-						</c:otherwise>
-					</c:choose>
-				</div>
-
-				<div>
-					<div class="goods-tags" style="margin-bottom:10px;">
-						<span class="badge badge-main" style="font-size:13px; padding:4px 11px;"><c:out value="${goods.mainTagName}" /></span>
-						<c:forEach var="sub" items="${goods.subTags}">
-							<span class="badge badge-sub" style="font-size:13px; padding:4px 10px;">#<c:out value="${sub.tagName}" /></span>
-						</c:forEach>
-						<c:if test="${goods.stock le 0}">
-							<span class="badge badge-soldout" style="font-size:13px; padding:4px 10px;">품절</span>
-						</c:if>
+			<!-- 상단 2단 상품 쇼케이스 (GOODS-002) -->
+			<div class="gg-card p-4 p-lg-5 mb-4">
+				<div class="row g-4 g-lg-5 align-items-start">
+					<div class="col-lg-5">
+						<div class="gg-detail-gallery position-relative">
+							<c:choose>
+								<c:when test="${not empty goods.imagePath}">
+									<img src="${pageContext.request.contextPath}${goods.imagePath}" alt="<c:out value='${goods.goodsName}' />" />
+								</c:when>
+								<c:otherwise>
+									<i class="bi bi-gift display-3 opacity-50 mb-2" style="color:#6366f1;"></i>
+									<span class="fw-bold">이미지 준비 중</span>
+								</c:otherwise>
+							</c:choose>
+							<c:if test="${goods.stock le 0}">
+								<div class="gg-soldout-overlay">
+									<span class="gg-soldout-badge fs-6 px-4 py-2">품절</span>
+								</div>
+							</c:if>
+						</div>
 					</div>
 
-					<h2 style="margin:0 0 8px; font-size:24px; color:#1e293b;"><c:out value="${goods.goodsName}" /></h2>
-					<div class="detail-price"><fmt:formatNumber value="${goods.price}" pattern="#,###" />원</div>
+					<div class="col-lg-7">
+						<div class="d-flex flex-wrap gap-2 mb-3">
+							<span class="gg-badge-main px-3 py-1" style="font-size:0.84rem;"><c:out value="${goods.mainTagName}" /></span>
+							<c:forEach var="sub" items="${goods.subTags}">
+								<span class="gg-badge-sub px-3 py-1" style="font-size:0.82rem;">#<c:out value="${sub.tagName}" /></span>
+							</c:forEach>
+							<c:if test="${goods.stock le 0}">
+								<span class="gg-badge-coral px-3 py-1">품절</span>
+							</c:if>
+						</div>
 
-					<table class="detail-info-table">
-						<tr>
-							<th>판매자</th>
-							<td><strong><c:out value="${goods.sellerNickname}" /></strong> (<c:out value="${goods.sellerLoginId}" />)</td>
-						</tr>
-						<tr>
-							<th>잔여 재고</th>
-							<td>
-								<c:choose>
-									<c:when test="${goods.stock gt 0}">
-										<strong>${goods.stock}</strong>개 구매 가능
-									</c:when>
-									<c:otherwise>
-										<span class="text-danger">일시 품절 (재고 0개)</span>
-									</c:otherwise>
-								</c:choose>
-							</td>
-						</tr>
-						<tr>
-							<th>평점 / 조회</th>
-							<td>★ ${goods.avgRating} (리뷰 ${goods.reviewCount}건) &nbsp;|&nbsp; 조회수 ${goods.viewCnt} &nbsp;|&nbsp; 찜 ${goods.wishCount}</td>
-						</tr>
-						<tr>
-							<th>등록일시</th>
-							<td><c:out value="${goods.regDate}" /></td>
-						</tr>
-					</table>
+						<h1 class="h3 fw-bolder text-dark mb-2"><c:out value="${goods.goodsName}" /></h1>
 
-					<!-- 본인 등록 여부에 따른 버튼 분기 (GOODS-002 핵심 요구사항) -->
-					<c:choose>
-						<c:when test="${not empty sessionScope.userVO and sessionScope.userVO.userId eq goods.sellerId}">
-							<div style="background-color:#f8fafc; border:1px solid #dceaf8; border-radius:10px; padding:16px;">
-								<div style="font-size:13px; color:#475569; margin-bottom:12px;">
-									회원님이 직접 등록한 판매 굿즈입니다. 상품 정보를 수정하거나 삭제할 수 있습니다.
-								</div>
-								<div style="display:flex; gap:10px;">
-									<a href="${pageContext.request.contextPath}/goods/editForm.do?goodsId=${goods.goodsId}" class="btn btn-primary" style="flex:1;">굿즈 수정</a>
-									<button type="button" onclick="confirmDeleteGoods()" class="btn btn-danger" style="flex:1;">굿즈 삭제</button>
-								</div>
-								<form id="deleteGoodsForm" action="${pageContext.request.contextPath}/goods/delete.do" method="post" style="display:none;">
-									<input type="hidden" name="goodsId" value="${goods.goodsId}" />
-								</form>
-							</div>
-						</c:when>
-						<c:otherwise>
-							<form id="purchaseForm" method="post">
-								<input type="hidden" name="mode" value="direct" />
-								<input type="hidden" name="goodsId" value="${goods.goodsId}" />
+						<div class="d-flex align-items-baseline gap-2 mb-4 pb-3 border-bottom">
+							<span class="display-6 fw-bolder" style="color:#4f46e5;">
+								<fmt:formatNumber value="${goods.price}" pattern="#,###" />
+							</span>
+							<span class="fs-5 fw-bold text-dark">원</span>
+						</div>
 
-								<c:if test="${goods.stock gt 0 and goods.status eq 'ON_SALE'}">
-									<div style="display:flex; align-items:center; gap:12px; margin-bottom:16px;">
-										<label for="buyQuantity" style="font-weight:700; color:#334155;">구매 수량</label>
-										<input type="number" id="buyQuantity" name="quantity" class="input-control"
-											   value="1" min="1" max="${goods.stock}" style="width:110px;" />
+						<div class="row g-3 mb-4 small">
+							<div class="col-sm-6">
+								<div class="p-3 rounded-4 bg-light">
+									<div class="text-secondary mb-1">크리에이터</div>
+									<div class="fw-bold text-dark fs-6">
+										<i class="bi bi-person-circle text-primary me-1"></i>
+										<c:out value="${goods.sellerNickname}" />
 									</div>
-								</c:if>
-
-								<div style="display:flex; gap:10px; flex-wrap:wrap;">
-									<c:choose>
-										<c:when test="${goods.stock gt 0 and goods.status eq 'ON_SALE'}">
-											<button type="button" onclick="submitAddCart()" class="btn btn-secondary" style="flex:1;">장바구니 담기</button>
-											<button type="button" onclick="submitDirectOrder()" class="btn btn-primary" style="flex:1;">바로 구매</button>
-										</c:when>
-										<c:otherwise>
-											<button type="button" class="btn btn-outline" style="flex:2; cursor:not-allowed;" disabled>현재 구매할 수 없는 상품입니다 (품절)</button>
-										</c:otherwise>
-									</c:choose>
 								</div>
-							</form>
+							</div>
+							<div class="col-sm-6">
+								<div class="p-3 rounded-4 bg-light">
+									<div class="text-secondary mb-1">남은 수량</div>
+									<div class="fw-bold fs-6">
+										<c:choose>
+											<c:when test="${goods.stock gt 0}">
+												<span class="text-success"><i class="bi bi-check-circle-fill me-1"></i>${goods.stock}개 구매 가능</span>
+											</c:when>
+											<c:otherwise>
+												<span class="text-danger"><i class="bi bi-x-circle-fill me-1"></i>일시 품절</span>
+											</c:otherwise>
+										</c:choose>
+									</div>
+								</div>
+							</div>
+						</div>
 
-							<form action="${pageContext.request.contextPath}/wishlist/toggle.do" method="post" style="margin-top:10px;">
-								<input type="hidden" name="goodsId" value="${goods.goodsId}" />
-								<input type="hidden" name="returnUrl" value="/goods/detail.do?goodsId=${goods.goodsId}" />
-								<button type="submit" class="btn btn-outline" style="width:100%;">
-									<c:choose>
-										<c:when test="${isWished}">♥ 찜 해제 (${goods.wishCount})</c:when>
-										<c:otherwise>♡ 관심 굿즈 찜하기 (${goods.wishCount})</c:otherwise>
-									</c:choose>
-								</button>
-							</form>
-						</c:otherwise>
-					</c:choose>
+						<div class="d-flex flex-wrap gap-3 text-secondary small mb-4">
+							<span><i class="bi bi-star-fill text-warning me-1"></i>평점 <strong class="text-dark">${goods.avgRating}</strong> (${goods.reviewCount}개 리뷰)</span>
+							<span>&middot;</span>
+							<span><i class="bi bi-heart-fill text-danger me-1"></i>찜 <strong class="text-dark">${goods.wishCount}</strong></span>
+							<span>&middot;</span>
+							<span><i class="bi bi-eye me-1"></i>조회 <strong class="text-dark">${goods.viewCnt}</strong></span>
+							<span>&middot;</span>
+							<span><i class="bi bi-clock me-1"></i><c:out value="${goods.regDate}" /></span>
+						</div>
+
+						<!-- 본인 등록 상품 vs 구매자 액션 분기 (GOODS-002) -->
+						<c:choose>
+							<c:when test="${not empty sessionScope.userVO and sessionScope.userVO.userId eq goods.sellerId}">
+								<div class="p-4 rounded-4 border" style="background-color:#f8fafc;">
+									<div class="d-flex align-items-center gap-2 text-secondary small mb-3">
+										<i class="bi bi-tools text-primary"></i>
+										<span>회원님이 직접 등록한 판매 굿즈입니다. 정보를 수정하거나 판매를 관리할 수 있습니다.</span>
+									</div>
+									<div class="d-flex gap-2">
+										<a href="${pageContext.request.contextPath}/goods/editForm.do?goodsId=${goods.goodsId}"
+										   class="btn btn-gg-primary flex-fill py-2 rounded-3">
+											<i class="bi bi-pencil-square me-1"></i>굿즈 정보 수정
+										</a>
+										<button type="button" onclick="confirmDeleteGoods()"
+												class="btn btn-outline-danger flex-fill py-2 rounded-3 fw-semibold">
+											<i class="bi bi-trash3 me-1"></i>굿즈 삭제
+										</button>
+									</div>
+									<form id="deleteGoodsForm" action="${pageContext.request.contextPath}/goods/delete.do" method="post" class="d-none">
+										<input type="hidden" name="goodsId" value="${goods.goodsId}" />
+									</form>
+								</div>
+							</c:when>
+							<c:otherwise>
+								<form id="purchaseForm" method="post">
+									<input type="hidden" name="mode" value="direct" />
+									<input type="hidden" name="goodsId" value="${goods.goodsId}" />
+
+									<c:if test="${goods.stock gt 0 and goods.status eq 'ON_SALE'}">
+										<div class="d-flex align-items-center justify-content-between p-3 rounded-4 bg-light mb-3">
+											<label for="buyQuantity" class="fw-bold text-dark mb-0">구매 수량 선택</label>
+											<div class="input-group" style="width:145px;">
+												<button type="button" class="btn btn-white border bg-white fw-bold" onclick="stepDetailQty(-1)">-</button>
+												<input type="number" id="buyQuantity" name="quantity" class="form-control text-center fw-bold"
+													   value="1" min="1" max="${goods.stock}" />
+												<button type="button" class="btn btn-white border bg-white fw-bold" onclick="stepDetailQty(1)">+</button>
+											</div>
+										</div>
+									</c:if>
+
+									<div class="d-flex gap-2 mb-2">
+										<c:choose>
+											<c:when test="${goods.stock gt 0 and goods.status eq 'ON_SALE'}">
+												<button type="button" onclick="submitAddCart()" class="btn btn-gg-soft flex-fill py-3 rounded-3 fs-6">
+													<i class="bi bi-cart-plus me-1"></i>장바구니
+												</button>
+												<button type="button" onclick="submitDirectOrder()" class="btn btn-gg-primary flex-fill py-3 rounded-3 fs-6">
+													<i class="bi bi-lightning-charge-fill me-1"></i>바로 구매하기
+												</button>
+											</c:when>
+											<c:otherwise>
+												<button type="button" class="btn btn-secondary w-100 py-3 rounded-3" disabled>
+													현재 품절되어 구매할 수 없는 상품입니다
+												</button>
+											</c:otherwise>
+										</c:choose>
+									</div>
+								</form>
+
+								<form action="${pageContext.request.contextPath}/wishlist/toggle.do" method="post">
+									<input type="hidden" name="goodsId" value="${goods.goodsId}" />
+									<input type="hidden" name="returnUrl" value="/goods/detail.do?goodsId=${goods.goodsId}" />
+									<button type="submit" class="btn ${isWished ? 'btn-gg-coral' : 'btn-gg-coral-outline'} w-100 py-2 rounded-3">
+										<c:choose>
+											<c:when test="${isWished}">
+												<i class="bi bi-heart-fill me-1"></i>찜한 굿즈 해제 (${goods.wishCount})
+											</c:when>
+											<c:otherwise>
+												<i class="bi bi-heart me-1"></i>관심 굿즈 찜하기 (${goods.wishCount})
+											</c:otherwise>
+										</c:choose>
+									</button>
+								</form>
+							</c:otherwise>
+						</c:choose>
+					</div>
 				</div>
 			</div>
 
-			<!-- 상세 설명 영역 -->
-			<div class="panel">
-				<div class="page-header">
-					<h2>상품 상세 설명</h2>
-				</div>
-				<div class="detail-desc-content"><c:out value="${goods.description}" /></div>
+			<!-- 상세 설명 카드 -->
+			<div class="gg-card p-4 p-lg-5 mb-4">
+				<h3 class="h5 gg-section-title pb-3 mb-3 border-bottom">
+					<i class="bi bi-file-earmark-richtext text-primary me-2"></i>상품 상세 설명
+				</h3>
+				<div class="gg-desc-pre"><c:out value="${goods.description}" /></div>
 			</div>
 
-			<!-- 구매 확정 후기 영역 (REV-001 연동 구조) -->
-			<div class="panel">
-				<div class="page-header">
-					<h2>구매 확정 리뷰 (${goods.reviewCount})</h2>
-					<span class="badge badge-main" style="font-size:14px;">평균 ★ ${goods.avgRating} / 5.0</span>
+			<!-- 구매 확정 후기 카드 (REV-001) -->
+			<div class="gg-card p-4 p-lg-5">
+				<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 pb-3 mb-4 border-bottom">
+					<h3 class="h5 gg-section-title mb-0">
+						<i class="bi bi-chat-heart-fill text-danger me-2"></i>구매자 후기
+						<span class="text-primary ms-1">(${goods.reviewCount})</span>
+					</h3>
+					<span class="badge rounded-pill text-bg-warning px-3 py-2 fs-6">
+						<i class="bi bi-star-fill me-1"></i>평균 ${goods.avgRating} / 5.0
+					</span>
 				</div>
 
 				<c:choose>
 					<c:when test="${not empty reviewList}">
-						<table class="data-table">
-							<tr>
-								<th width="14%">별점</th>
-								<th>후기 내용</th>
-								<th width="16%">작성자</th>
-								<th width="16%">작성일</th>
-							</tr>
+						<div class="d-grid gap-3">
 							<c:forEach var="rev" items="${reviewList}">
-								<tr>
-									<td style="color:#e69500; font-weight:700;">
-										<c:forEach begin="1" end="${rev.rating}">★</c:forEach>
-									</td>
-									<td style="text-align:left;"><c:out value="${rev.content}" /></td>
-									<td><c:out value="${rev.writerNickname}" /></td>
-									<td><c:out value="${rev.regDate}" /></td>
-								</tr>
+								<div class="p-3 rounded-4 border bg-light">
+									<div class="d-flex justify-content-between align-items-center mb-2">
+										<div class="d-flex align-items-center gap-2">
+											<span class="text-warning">
+												<c:forEach begin="1" end="${rev.rating}"><i class="bi bi-star-fill"></i></c:forEach>
+											</span>
+											<strong class="small text-dark"><c:out value="${rev.writerNickname}" /></strong>
+											<span class="badge rounded-pill text-bg-light border text-secondary" style="font-size:0.7rem;">구매확정</span>
+										</div>
+										<span class="text-secondary small"><c:out value="${rev.regDate}" /></span>
+									</div>
+									<div class="text-dark small"><c:out value="${rev.content}" /></div>
+								</div>
 							</c:forEach>
-						</table>
+						</div>
 					</c:when>
 					<c:otherwise>
-						<div class="empty-state" style="padding:28px;">
-							아직 작성된 구매 확정 리뷰가 없습니다. 배송 완료 후 마이페이지 구매 내역에서 첫 리뷰를 남겨보세요!
+						<div class="gg-empty-box py-4">
+							<i class="bi bi-chat-square-quote fs-2 text-secondary opacity-50 d-block mb-2"></i>
+							<div class="text-secondary small">아직 남겨진 구매 후기가 없어요. 굿즈를 받아보신 뒤 첫 번째 후기를 들려주세요!</div>
 						</div>
 					</c:otherwise>
 				</c:choose>

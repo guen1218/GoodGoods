@@ -70,6 +70,8 @@ public class GoodsDAOImpl implements GoodsDAO {
 			sql.append(" ORDER BY g.price ASC, g.goods_id DESC ");
 		} else if ("price_desc".equals(sort)) {
 			sql.append(" ORDER BY g.price DESC, g.goods_id DESC ");
+		} else if ("popular".equals(sort)) {
+			sql.append(" ORDER BY CASE WHEN g.stock > 0 THEN 1 ELSE 0 END DESC, g.view_cnt DESC, avg_rating DESC, g.goods_id DESC ");
 		} else {
 			sql.append(" ORDER BY g.goods_id DESC ");
 		}
